@@ -9,8 +9,6 @@ Usage:
 
 import sys
 from pathlib import Path
-from collections import deque 
-import heapq
 
 ROOT = Path(__file__).resolve().parents[1]
 DAY = Path(__file__).resolve().parent.name  # e.g. day-01
@@ -22,42 +20,33 @@ def read_input(path: Path) -> str:
 def parse(data: str):
     return data.splitlines()
 
-def repeat_match(seq, barcode):
-    cursor = 0
-    for c in barcode:
-        if seq[cursor] != c and c != '?':
-            return False
-        if cursor >= (len(seq) - 1):
-            cursor = 0
-        else:
-            cursor += 1
-
-    return True
-
-LEGIT_COLORS = "roygbv"
 def part1(data) -> int:
     res_sum = 0
     for barcode in data:
-        nodes = deque([c for c in LEGIT_COLORS])
-        min_match = 10000000000
-        while nodes:
-            seq = nodes.pop()
+        min_size = 0
+        for res_size in range(1, len(barcode)+1):
+            pool = ['?' for _ in range(res_size)]
 
-            if seq[-1] != barcode[len(seq)-1] and barcode[len(seq)-1] != '?':
-                continue
-            
-            if len(seq) < min_match:
-                if repeat_match(seq, barcode):
-                    min_match = len(seq)
+            cursor = 0
+            match = True
+            for c in barcode:
+                if c != '?':
+                    if pool[cursor] == '?':
+                        pool[cursor] = c
+                    elif pool[cursor] != c:
+                        match = False
+                        break
+
+                if cursor >= (res_size - 1):
+                    cursor = 0
                 else:
-                    if len(seq) < len(barcode):
-                        if barcode[len(seq)] != '?':
-                            nodes.append(seq + barcode[len(seq)])
-                        else:
-                            for new_char in LEGIT_COLORS:
-                                nodes.append(seq + new_char)
+                    cursor += 1
+            
+            if match == True:
+                min_size = res_size
+                break
 
-        res_sum += min_match
+        res_sum += min_size
     return res_sum
 
 
